@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+<title>动能矩阵 · 课程推荐 · 李哲功能训练中心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--kb:#022A99;--kbd:#011a6b;--yel:#FFFF00;--ydim:rgba(255,255,0,0.11);--cr:14px}
+html,body{background:var(--kbd);min-height:100vh}
+
+#app{
+  font-family:'PingFang SC','Helvetica Neue',Arial,sans-serif;
+  background:var(--kb);
+  color:#fff;
+  min-height:100vh;
+  width:100%;
+  max-width:600px;
+  margin:0 auto;
+  padding-bottom:60px;
+}
+
+/* 桌面和iPad居中卡片效果 */
+@media(min-width:700px){
+  html,body{background:var(--kbd)}
+  #app{
+    margin:40px auto;
+    min-height:auto;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 8px 40px rgba(0,0,0,0.4);
+  }
+}
+
+.hdr{background:var(--kbd);padding:24px 22px 18px;border-bottom:1px solid rgba(255,255,0,0.18)}
+.hdr-s{font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.38);margin-bottom:6px}
+.hdr-m{font-size:28px;font-weight:700;color:#fff;line-height:1.15}
+.hdr-m span{color:var(--yel)}
+.hdr-d{font-size:13px;color:rgba(255,255,255,0.4);margin-top:6px}
+
+.pbar-w{display:flex;gap:5px;padding:16px 20px 0}
+.pb{height:2px;border-radius:1px;flex:1;background:rgba(255,255,255,0.12);transition:background .3s}
+.pb.on{background:var(--yel)}.pb.dn{background:rgba(255,255,0,0.35)}
+
+.step{display:none}.step.act{display:block}
+.slbl{padding:16px 20px 0;font-size:10px;color:rgba(255,255,255,0.32);letter-spacing:1.5px}
+.stit{padding:8px 20px 2px;font-size:20px;font-weight:700;line-height:1.35}
+.ssub{padding:0 20px 14px;font-size:13px;color:rgba(255,255,255,0.43)}
+
+/* 响应式卡片网格：手机2列，平板/桌面保持2列但更宽 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+
+.c{
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:var(--cr);
+  padding:14px 12px 12px;
+  cursor:pointer;
+  transition:all .16s;
+  position:relative;
+  min-height:86px;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+}
+.c:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2)}
+.c:active{transform:scale(0.97)}
+.c.sel{background:var(--ydim);border-color:var(--yel)}
+.c-em{font-size:22px;margin-bottom:7px;line-height:1;display:block}
+.c-tx{font-size:13px;font-weight:600;color:#fff;line-height:1.35}
+.c.sel .c-tx{color:var(--yel)}
+.ck{position:absolute;top:9px;right:9px;width:16px;height:16px;border-radius:50%;background:var(--yel);display:none;align-items:center;justify-content:center;font-size:9px;color:#000;font-weight:800}
+.c.sel .ck{display:flex}
+
+.btn{
+  display:block;width:calc(100% - 32px);margin:18px 16px 0;
+  background:var(--yel);color:#000;border:none;border-radius:12px;
+  padding:15px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:all .14s;-webkit-appearance:none;
+}
+.btn:hover{opacity:.9}
+.btn:active{opacity:.82;transform:scale(.98)}
+.btn:disabled{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.28);cursor:default;transform:none;opacity:1}
+
+.bk{
+  display:block;width:calc(100% - 32px);margin:10px 16px 0;
+  background:none;border:1px solid rgba(255,255,255,0.11);
+  color:rgba(255,255,255,0.38);border-radius:10px;
+  padding:12px;font-size:13px;cursor:pointer;-webkit-appearance:none;
+  transition:background .14s;
+}
+.bk:hover{background:rgba(255,255,255,0.06)}
+
+.pain-q{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.pq{
+  background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:var(--cr);padding:16px 15px;cursor:pointer;
+  transition:all .16s;display:flex;align-items:center;gap:14px;
+}
+.pq:hover{background:rgba(255,255,255,0.1)}
+.pq:active{transform:scale(.99)}
+.pq.sel{background:var(--ydim);border-color:var(--yel)}
+.pq-icon{font-size:24px;line-height:1;flex-shrink:0}
+.pq-tx{font-size:14px;font-weight:600;color:#fff}
+.pq-sx{font-size:12px;color:rgba(255,255,255,0.4);margin-top:3px;line-height:1.5}
+.pq.sel .pq-tx{color:var(--yel)}
+
+.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 16px}
+.bg-c{
+  background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:10px;padding:13px 10px;cursor:pointer;
+  transition:all .16s;position:relative;text-align:center;
+}
+.bg-c:hover{background:rgba(255,255,255,0.1)}
+.bg-c:active{transform:scale(.97)}
+.bg-c.sel{background:var(--ydim);border-color:var(--yel)}
+.bg-em{font-size:20px;margin-bottom:6px;display:block}
+.bg-tx{font-size:13px;font-weight:600;color:#fff;line-height:1.3}
+.bg-c.sel .bg-tx{color:var(--yel)}
+.bg-ck{position:absolute;top:7px;right:7px;width:14px;height:14px;border-radius:50%;background:var(--yel);display:none;align-items:center;justify-content:center;font-size:8px;color:#000;font-weight:800}
+.bg-c.sel .bg-ck{display:flex}
+
+.mhint{text-align:center;font-size:11px;color:rgba(255,255,0,0.48);padding:8px 0 4px;letter-spacing:.5px}
+
+/* 结果页 */
+.rh{padding:20px 20px 10px}
+.rbadge{display:inline-block;background:var(--yel);color:#000;font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 11px;border-radius:20px;margin-bottom:12px}
+.rtit{font-size:22px;font-weight:700;line-height:1.3}
+.rsub{font-size:13px;color:rgba(255,255,255,0.42);margin-top:5px}
+
+.main-card{margin:0 16px 12px;border-radius:16px;overflow:hidden;border:2px solid var(--yel)}
+.main-card-top{background:var(--yel);padding:14px 16px 12px}
+.mct-name{font-size:24px;font-weight:800;color:#000;line-height:1.2}
+.mct-goal{font-size:13px;color:rgba(0,0,0,0.52);margin-top:4px}
+.main-card-body{background:rgba(255,255,255,0.09);padding:15px 16px}
+.sessions{display:flex;gap:7px;margin-bottom:13px}
+.ses{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.13);border-radius:8px;padding:8px 7px;flex:1;text-align:center}
+.ses-n{font-size:10px;color:rgba(255,255,255,0.33);display:block}
+.ses-t{font-size:12px;font-weight:600;color:#fff;display:block;margin-top:2px;line-height:1.3}
+.why-lbl{font-size:10px;color:rgba(255,255,0,.48);letter-spacing:1px;margin-bottom:6px}
+.why-tx{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.8}
+
+.plan-box{margin:0 16px 12px;background:rgba(255,255,0,0.08);border:1px solid rgba(255,255,0,0.22);border-radius:12px;padding:14px 15px}
+.plan-lbl{font-size:10px;color:rgba(255,255,0,0.55);letter-spacing:1px;margin-bottom:9px}
+.plan-weeks{display:flex;flex-direction:column;gap:7px}
+.plan-row{display:flex;align-items:center;gap:10px}
+.plan-wk{font-size:11px;color:rgba(255,255,255,0.38);width:34px;flex-shrink:0}
+.plan-dots{display:flex;gap:6px}
+.plan-dot{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(255,255,255,0.45)}
+.plan-dot.done{background:var(--yel);border-color:var(--yel);color:#000;font-weight:700}
+.plan-dot.opt{background:rgba(255,255,0,0.2);border-color:rgba(255,255,0,0.4);color:rgba(255,255,0,0.8)}
+.plan-hint{font-size:11px;color:rgba(255,255,255,0.35);margin-top:9px;line-height:1.6}
+
+.next-lbl{padding:4px 16px 8px;font-size:11px;color:rgba(255,255,255,0.28);letter-spacing:1px}
+.side-card{margin:0 16px 10px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.11);border-radius:14px;padding:14px 15px;display:flex;align-items:flex-start;gap:12px}
+.sc-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(255,255,255,0.48);flex-shrink:0;margin-top:1px}
+.sc-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:3px}
+.sc-goal{font-size:12px;color:rgba(255,255,255,0.43);line-height:1.5}
+.sc-why{font-size:12px;color:rgba(255,255,0,0.52);margin-top:5px;line-height:1.55}
+
+.divline{height:1px;background:rgba(255,255,255,0.07);margin:6px 16px 12px}
+.tipbox{margin:0 16px;background:rgba(255,255,255,0.05);border-radius:10px;padding:13px 14px;font-size:13px;color:rgba(255,255,255,0.43);line-height:1.8}
+.restart{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:transparent;border:1px solid rgba(255,255,255,0.11);color:rgba(255,255,255,0.35);border-radius:10px;padding:13px;font-size:13px;cursor:pointer;-webkit-appearance:none;transition:background .14s}
+.restart:hover{background:rgba(255,255,255,0.05)}
+.ft{text-align:center;font-size:11px;color:rgba(255,255,255,0.16);padding:22px 16px 0;line-height:2.2}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="hdr">
+  <div class="hdr-s">李哲功能训练中心 · Li Zhe Functional Training</div>
+  <div class="hdr-m">动能<span>矩阵</span></div>
+  <div class="hdr-d">3 步找到最适合你的课程</div>
+</div>
+<div class="pbar-w" id="pb"><div class="pb" id="p1"></div><div class="pb" id="p2"></div><div class="pb" id="p3"></div></div>
+
+<div class="step act" id="s1">
+  <div class="slbl">第 1 步 · 共 3 步</div>
+  <div class="stit">你现在最想解决哪件事？</div>
+  <div class="ssub">选一个最像你说话的描述</div>
+  <div class="cards">
+    <div class="c" data-v="waist_slim" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🪢</span><div class="c-tx">我想肚子小一点、腰细一点</div></div>
+    <div class="c" data-v="low_back" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">😣</span><div class="c-tx">我坐班族，腰经常不舒服</div></div>
+    <div class="c" data-v="leg_slim" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">👗</span><div class="c-tx">我想腿好看，穿裙子更自信</div></div>
+    <div class="c" data-v="knee_pain" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🦵</span><div class="c-tx">我膝盖不好，爬楼梯很费劲</div></div>
+    <div class="c" data-v="posture" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">📐</span><div class="c-tx">我总是驼背、站没站相</div></div>
+    <div class="c" data-v="neck_shape" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🦢</span><div class="c-tx">我肩颈紧，想改善颈部线条</div></div>
+    <div class="c" data-v="aging" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🕰️</span><div class="c-tx">我年纪大了，身体越来越僵</div></div>
+    <div class="c" data-v="metabolism" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🔥</span><div class="c-tx">我代谢差，明明没吃多就胖</div></div>
+    <div class="c" data-v="arm" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🎽</span><div class="c-tx">我手臂有拜拜肉，想变细</div></div>
+    <div class="c" data-v="hip" onclick="pick1(this)"><div class="ck">✓</div><span class="c-em">🍑</span><div class="c-tx">我想翘臀、髋部更灵活</div></div>
+  </div>
+  <button class="btn" id="b1" disabled onclick="go(2)">下一步 →</button>
+</div>
+
+<div class="step" id="s2">
+  <div class="slbl">第 2 步 · 共 3 步</div>
+  <div class="stit">你现在有明显的身体疼痛吗？</div>
+  <div class="ssub">帮助我们调整推荐优先级</div>
+  <div class="pain-q">
+    <div class="pq" data-v="yes" onclick="pickPain(this)">
+      <div class="pq-icon">🩹</div>
+      <div><div class="pq-tx">有，某些部位会痛</div><div class="pq-sx">会影响推荐顺序，优先缓痛再进阶</div></div>
+    </div>
+    <div class="pq" data-v="no" onclick="pickPain(this)">
+      <div class="pq-icon">🙆</div>
+      <div><div class="pq-tx">没有，只是想改善或提升</div><div class="pq-sx">直接从塑形、功能、体态方向出发</div></div>
+    </div>
+  </div>
+  <div id="body-area" style="display:none;margin-top:14px">
+    <div class="mhint">↓ 哪里痛？可多选，也可跳过直接下一步</div>
+    <div style="height:7px"></div>
+    <div class="body-grid">
+      <div class="bg-c" data-v="neck_area" onclick="toggleBody(this)"><div class="bg-ck">✓</div><span class="bg-em">🦢</span><div class="bg-tx">颈肩</div></div>
+      <div class="bg-c" data-v="back_area" onclick="toggleBody(this)"><div class="bg-ck">✓</div><span class="bg-em">⚡</span><div class="bg-tx">腰背</div></div>
+      <div class="bg-c" data-v="knee_area" onclick="toggleBody(this)"><div class="bg-ck">✓</div><span class="bg-em">🦵</span><div class="bg-tx">膝盖·下肢</div></div>
+      <div class="bg-c" data-v="hip_area" onclick="toggleBody(this)"><div class="bg-ck">✓</div><span class="bg-em">🍑</span><div class="bg-tx">髋部·臀部</div></div>
+    </div>
+  </div>
+  <button class="btn" id="b2" disabled onclick="go(3)">下一步 →</button>
+  <button class="bk" onclick="go(1)">← 上一步</button>
+</div>
+
+<div class="step" id="s3">
+  <div class="slbl">第 3 步 · 共 3 步</div>
+  <div class="stit">你更希望以哪种方式投入？</div>
+  <div class="ssub">帮助我们找到最适合你节奏的课程</div>
+  <div class="pain-q">
+    <div class="pq" data-v="quick" onclick="pickPace(this)">
+      <div class="pq-icon">⚡</div>
+      <div><div class="pq-tx">想快点见效，集中突破</div><div class="pq-sx">短期高频，先感受变化再说</div></div>
+    </div>
+    <div class="pq" data-v="steady" onclick="pickPace(this)">
+      <div class="pq-icon">🌱</div>
+      <div><div class="pq-tx">希望稳扎稳打，长期维持</div><div class="pq-sx">慢慢来，把习惯建起来</div></div>
+    </div>
+    <div class="pq" data-v="combo" onclick="pickPace(this)">
+      <div class="pq-icon">🔄</div>
+      <div><div class="pq-tx">先解决问题，再往下进阶</div><div class="pq-sx">有明确痛点，解决后想继续</div></div>
+    </div>
+  </div>
+  <button class="btn" id="b3" disabled onclick="showResult()">生成我的方案 ✦</button>
+  <button class="bk" onclick="go(2)">← 上一步</button>
+</div>
+
+<div class="step" id="s-res">
+  <div class="rh">
+    <div class="rbadge">✦ 专属方案</div>
+    <div class="rtit" id="r-tit">你的课程方案</div>
+    <div class="rsub" id="r-sub">动能矩阵为你精选</div>
+  </div>
+  <div id="main-slot"></div>
+  <div id="plan-slot"></div>
+  <div class="next-lbl" id="next-lbl" style="display:none">学完之后，可以接着练 ↓</div>
+  <div id="side-slot"></div>
+  <div class="divline"></div>
+  <div class="tipbox" id="tip-box"></div>
+  <button class="restart" onclick="restart()">↻ 重新测试，探索其他课程</button>
+  <div class="ft">动能矩阵 · 李哲功能训练中心<br>点亮你的小希望 ✦</div>
+</div>
+</div>
+
+<script>
+var sel={wish:null,pain:null,bodies:[],pace:null};
+var COURSES={
+  funeiya:{name:'腹内压训练',goal:'瘦腹、增腹压、改体态',ses:['内压唤醒','稳定激活','整合应用'],why_main:'腹部松弛的根源不是"没练"，而是腹内压不足。三节课从内部激活开始，才是真正让腰细的路。',why_side:'与瘦腹同步，核心稳定后体态自然挺起来。'},
+  xinxi:{name:'新膝望',goal:'膝痛、下肢力线重塑',ses:['膝痛评估','力线重建','功能整合'],why_main:'膝盖痛的根本原因在于髋-膝-踝力线偏移，光"练膝盖"没用。这门课从力线根源入手，才能真正解决。',why_side:'膝盖好了，腿部训练才能真正展开，不会越练越痛。'},
+  metabolism:{name:'新陈代谢',goal:'瘦身、内分泌调节',ses:['代谢唤醒','内分泌调节','持续燃脂'],why_main:'代谢差不是意志力的问题，是内分泌和肌肉激活比例的问题。功能训练比有氧更持久地提高代谢底线。',why_side:'代谢底线提升后，其他塑形课程的效果会明显加倍。'},
+  goodwaist:{name:'好腰计划',goal:'腰痛、久坐对抗',ses:['腰痛溯源','深层激活','久坐对抗'],why_main:'久坐腰痛不是老了，是深层肌群被"关机"了。三节课重新开机，从根本上解决久坐的伤害。',why_side:'腰部稳定了，所有其他课程的训练质量都会提高。'},
+  chest:{name:'显挺训练',goal:'胸部外形、体态提升',ses:['筋膜松解','胸肌唤醒','体态整合'],why_main:'胸部外形靠的不是"努力练胸"，是先松解筋膜、再唤醒肌肉激活模式，整体体态跟着挺起来。',why_side:'显挺带来全身挺拔感，与颈线改善互相配合效果最佳。'},
+  neck:{name:'提颈线',goal:'肩部外形、颈部线条',ses:['颈肩评估','线条激活','力量整合'],why_main:'颈部线条是体态的门面。颈肩紧张不只是"酸"的问题，线条也会变差。三节课同时解决两件事。',why_side:'颈线改善后，整体体态和肩形的视觉效果会显著提升。'},
+  leg:{name:'从腿开始瘦',goal:'髋部释放、腿部塑形',ses:['髋部释放','腿部激活','全身增能'],why_main:'腿瘦不下来，是因为髋关节锁住了。先释放髋，腿才能真正被激活，越练越细而不是越练越粗。',why_side:'腿部激活之后，全身的燃脂效率和运动感受都会明显提升。'},
+  spine:{name:'脊柱起立',goal:'脊柱力量、抗老化',ses:['脊柱评估','深层激活','力量重建'],why_main:'身体变僵不是不可逆的，是脊柱深层力量在流失。三节课系统重建，找回年轻时的身体感受。',why_side:'脊柱稳定了，所有涉及体态和力量的训练都会有更好的基础。'},
+  firmup:{name:'超速紧致',goal:'全身紧致、挺拔体态',ses:['筋膜激活','全身紧致','挺拔整合'],why_main:'不跳绳不跑步，通过筋膜激活让全身紧起来。特别设计给不能剧烈运动的人，效果看得见。',why_side:'紧致感建立后，配合腹内压训练，腰腹线条会更加明显。'},
+  sedentary:{name:'告别久坐痛',goal:'循环促进、失衡重建',ses:['失衡评估','循环激活','平衡重建'],why_main:'久坐带来的不只是腰痛，是全身肌肉失衡和血液循环变差。三节课从评估到重建，全面对抗。',why_side:'身体失衡解决后，其他课程的训练感受和恢复速度都会改善。'},
+  arm:{name:'手臂雕塑',goal:'拜拜肉、手臂线条',ses:['筋膜松解','肌肉雕塑','线条强化'],why_main:'拜拜肉的根源是筋膜受限加上肌肉不被激活。先松再练，手臂才会变细而不是变硬。',why_side:'手臂线条改善后，整体上半身的视觉比例会更好看。'},
+  hip:{name:'髋部觉醒',goal:'髋部塑形、功能改善',ses:['髋部感知','深层激活','功能整合'],why_main:'髋部是身体的核心枢纽，觉醒它才能真正让翘臀变成现实，同时腰膝不适也会减轻。',why_side:'髋部功能改善后，腿部训练和任何体态课程都会有更好的训练质量。'}
+};
+var RECO={
+  waist_slim:{main:'funeiya',next:['firmup','metabolism']},
+  low_back:{main:'goodwaist',next:['sedentary','funeiya']},
+  leg_slim:{main:'leg',next:['metabolism','hip']},
+  knee_pain:{main:'xinxi',next:['hip','leg']},
+  posture:{main:'funeiya',next:['neck','spine']},
+  neck_shape:{main:'neck',next:['chest','spine']},
+  aging:{main:'spine',next:['goodwaist','sedentary']},
+  metabolism:{main:'metabolism',next:['leg','firmup']},
+  arm:{main:'arm',next:['neck','chest']},
+  hip:{main:'hip',next:['leg','funeiya']}
+};
+var WTIT={waist_slim:'告别小肚腩，腰细一圈',leg_slim:'腿好看，穿裙子更自信',low_back:'久坐腰痛，从根源解决',knee_pain:'膝盖不再是拖累',posture:'挺起来，体态焕新',neck_shape:'颈部线条 · 肩形重塑',aging:'找回年轻的身体感受',metabolism:'代谢底线提升，不再虚胖',arm:'拜拜肉消失，手臂变细',hip:'翘臀 · 髋部全面觉醒'};
+var PTIPS={quick:'建议第1、2周连上2节，让身体快速建立感知；第3周完成第3节并巩固。',steady:'每周固定2节，周一+周四最佳，3节课分散在2周内完成，节奏最稳。',combo:'集中2周完成这门课，感受到变化后再开启下一门，不要同时开太多。'};
+
+function makePlanBox(pace){
+  var plans={
+    quick:[{wk:'第1周',slots:[{t:'节1',done:true},{t:'节2',done:true},{t:'节3',done:false}]},{wk:'第2周',slots:[{t:'节3',done:false},{t:'复习',opt:true},{t:'',empty:true}]}],
+    steady:[{wk:'第1周',slots:[{t:'节1',done:true},{t:'节2',done:true},{t:'',empty:true}]},{wk:'第2周',slots:[{t:'节3',done:false},{t:'复习',opt:true},{t:'',empty:true}]}],
+    combo:[{wk:'第1周',slots:[{t:'节1',done:true},{t:'节2',done:true},{t:'',empty:true}]},{wk:'第2周',slots:[{t:'节3',done:false},{t:'',empty:true},{t:'',empty:true}]}]
+  };
+  var p=plans[pace]||plans.steady;
+  var rows=p.map(function(row){
+    var dots=row.slots.map(function(s){
+      if(s.empty)return '<div class="plan-dot" style="background:transparent;border-color:rgba(255,255,255,0.05);color:transparent">·</div>';
+      if(s.opt)return '<div class="plan-dot opt">'+s.t+'</div>';
+      if(s.done)return '<div class="plan-dot done">'+s.t+'</div>';
+      return '<div class="plan-dot">'+s.t+'</div>';
+    }).join('');
+    return '<div class="plan-row"><div class="plan-wk">'+row.wk+'</div><div class="plan-dots">'+dots+'</div></div>';
+  }).join('');
+  return '<div class="plan-box"><div class="plan-lbl">📅 建议学习节奏</div><div class="plan-weeks">'+rows+'</div><div class="plan-hint">每周不少于 2 节 · 黄色为必修 · 浅黄为选修复习</div></div>';
+}
+function pick1(el){document.querySelectorAll('#s1 .c').forEach(function(c){c.classList.remove('sel')});el.classList.add('sel');sel.wish=el.dataset.v;document.getElementById('b1').disabled=false}
+function pickPain(el){document.querySelectorAll('#s2 .pq').forEach(function(c){c.classList.remove('sel')});el.classList.add('sel');sel.pain=el.dataset.v;var ba=document.getElementById('body-area');if(sel.pain==='yes'){ba.style.display='block'}else{ba.style.display='none';sel.bodies=[]};document.getElementById('b2').disabled=false}
+function toggleBody(el){el.classList.toggle('sel');sel.bodies=[];document.querySelectorAll('.bg-c.sel').forEach(function(c){sel.bodies.push(c.dataset.v)})}
+function pickPace(el){document.querySelectorAll('#s3 .pq').forEach(function(c){c.classList.remove('sel')});el.classList.add('sel');sel.pace=el.dataset.v;document.getElementById('b3').disabled=false}
+function go(n){document.querySelectorAll('.step').forEach(function(s){s.classList.remove('act')});document.getElementById('s'+n).classList.add('act');upPbar(n);window.scrollTo(0,0)}
+function upPbar(n){['p1','p2','p3'].forEach(function(id,i){var el=document.getElementById(id);el.className='pb'+(i+1<n?' dn':i+1===n?' on':'')})}
+function showResult(){
+  document.querySelectorAll('.step').forEach(function(s){s.classList.remove('act')});
+  document.getElementById('s-res').classList.add('act');
+  ['p1','p2','p3'].forEach(function(id){document.getElementById(id).className='pb dn'});
+  var r=RECO[sel.wish]||{main:'funeiya',next:['goodwaist','firmup']};
+  var mainId=r.main;
+  if(sel.pain==='yes'&&sel.bodies.length>0){
+    if(sel.bodies.indexOf('knee_area')>=0)mainId='xinxi';
+    else if(sel.bodies.indexOf('back_area')>=0&&sel.wish!=='leg_slim'&&sel.wish!=='arm')mainId='goodwaist';
+    else if(sel.bodies.indexOf('neck_area')>=0&&sel.wish==='neck_shape')mainId='neck';
+  }
+  var mc=COURSES[mainId];
+  document.getElementById('r-tit').textContent=WTIT[sel.wish]||'你的专属课程方案';
+  document.getElementById('r-sub').textContent='动能矩阵 · 李哲功能训练中心为你精选';
+  var sesHtml=mc.ses.map(function(s,i){return '<div class="ses"><span class="ses-n">第'+(i+1)+'节</span><span class="ses-t">'+s+'</span></div>'}).join('');
+  document.getElementById('main-slot').innerHTML='<div class="main-card"><div class="main-card-top"><div class="mct-name">'+mc.name+'</div><div class="mct-goal">'+mc.goal+'</div></div><div class="main-card-body"><div class="sessions">'+sesHtml+'</div><div class="why-lbl">为什么推荐这门</div><div class="why-tx">'+mc.why_main+'</div></div></div>';
+  document.getElementById('plan-slot').innerHTML=makePlanBox(sel.pace);
+  var nextIds=r.next.filter(function(id){return id!==mainId}).slice(0,2);
+  var sideHtml='';
+  nextIds.forEach(function(id,i){var c=COURSES[id];if(!c)return;sideHtml+='<div class="side-card"><div class="sc-num">'+(i+2)+'</div><div><div class="sc-name">'+c.name+'</div><div class="sc-goal">'+c.goal+'</div><div class="sc-why">'+c.why_side+'</div></div></div>'});
+  if(sideHtml){document.getElementById('next-lbl').style.display='block';document.getElementById('side-slot').innerHTML=sideHtml}
+  document.getElementById('tip-box').textContent='💡 '+(PTIPS[sel.pace]||'每周至少完成 2 节，节奏比强度更重要。');
+  window.scrollTo(0,0);
+}
+function restart(){
+  sel={wish:null,pain:null,bodies:[],pace:null};
+  document.querySelectorAll('.c,.pq,.bg-c').forEach(function(c){c.classList.remove('sel')});
+  ['b1','b2','b3'].forEach(function(id){document.getElementById(id).disabled=true});
+  document.getElementById('body-area').style.display='none';
+  document.getElementById('next-lbl').style.display='none';
+  go(1);
+}
+upPbar(1);
+</script>
+</body>
+</html>
